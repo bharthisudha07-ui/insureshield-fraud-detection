@@ -5,6 +5,7 @@ from typing import Literal
 
 import pandas as pd
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
 from src.inference import Scorer
@@ -52,7 +53,10 @@ class ScoreResponse(BaseModel):
     flagged_for_review: bool
     reason_codes: list[str]
     latency_ms: float
-
+    
+@app.get("/", include_in_schema=False)
+def root():
+    return RedirectResponse(url="/docs")
 
 @app.get("/health")
 def health():
@@ -60,7 +64,6 @@ def health():
     return {"status": "ok" if s else "model_missing",
             "model_type": s.meta["model_type"] if s else None,
             "threshold": s.threshold if s else None}
-
 
 @app.post("/score", response_model=ScoreResponse)
 def score(claim: Claim):
